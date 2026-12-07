@@ -1,5 +1,7 @@
 # DayComic
 
+**[Open the live DayComic app](https://day-compass-planner.replit.app)**
+
 **Your ordinary day, drawn like it matters.**
 
 DayComic turns everyday plans into a shared, animated comic strip for a small crew of friends, partners, or family. Plan a workout, share a coffee break, celebrate a finished task, or explain a missed one with a dramatic plot twist.
