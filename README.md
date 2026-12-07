@@ -1,5 +1,7 @@
 # DayComic
 
+[![DayComic cover: Little moments. Big stories.](https://raw.githubusercontent.com/juileegiramkar/daycomic/main/docs/images/daycomic-cover.jpg)](https://day-compass-planner.replit.app)
+
 **[Open the live DayComic app](https://day-compass-planner.replit.app)**
 
 **Your ordinary day, drawn like it matters.**
