@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "DayComic"
+description = "A playful shared daily comic for close friends, featuring animated custom avatars, daily plans, plot twists, reactions, and puns."
+version = "1.0.0"
+id = "artifacts/daycomic"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22780
+
+[services.development]
+run = "pnpm --filter @workspace/daycomic run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/daycomic", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/daycomic/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22780"
+BASE_PATH = "/"

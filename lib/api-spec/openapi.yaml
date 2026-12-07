@@ -1,0 +1,252 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 1.0.0
+servers:
+  - url: /api
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+  /demo:
+    get:
+      operationId: getDemo
+      responses:
+        "200":
+          description: Demo crew
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Crew" }
+  /crews:
+    post:
+      operationId: createCrew
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrewInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JoinResult" }
+  /crews/{code}:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string, pattern: "^[A-Za-z]{4}$" } }
+    get:
+      operationId: getCrew
+      responses:
+        "200":
+          description: Crew day
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Crew" }
+  /crews/{code}/members:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string, pattern: "^[A-Za-z]{4}$" } }
+    post:
+      operationId: joinCrew
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MemberInput" }
+      responses:
+        "201":
+          description: Joined
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JoinResult" }
+  /crews/{code}/panels:
+    parameters:
+      - { name: code, in: path, required: true, schema: { type: string, pattern: "^[A-Za-z]{4}$" } }
+    post:
+      operationId: addPanel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PanelInput" }
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Panel" }
+  /panels/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    patch:
+      operationId: updatePanel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PanelUpdate" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Panel" }
+  /panels/{id}/reactions:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: reactToPanel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReactionInput" }
+      responses:
+        "200":
+          description: Reacted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Panel" }
+  /panels/{id}/comments:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: addComment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CommentInput" }
+      responses:
+        "201":
+          description: Commented
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Panel" }
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+    Avatar:
+      type: object
+      required: [skinTone, hairStyle, hairColor, accessory, outfitColor]
+      properties:
+        skinTone: { type: string }
+        hairStyle: { type: string, enum: [short, long, curly, bun, bald] }
+        hairColor: { type: string }
+        accessory: { type: string, enum: [none, glasses, sunglasses] }
+        outfitColor: { type: string }
+    MemberInput:
+      type: object
+      required: [name, avatar]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 30 }
+        avatar: { $ref: "#/components/schemas/Avatar" }
+    Member:
+      allOf:
+        - { $ref: "#/components/schemas/MemberInput" }
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string }
+    CrewInput:
+      type: object
+      required: [name, member]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 50 }
+        member: { $ref: "#/components/schemas/MemberInput" }
+    JoinResult:
+      type: object
+      required: [code, memberId]
+      properties:
+        code: { type: string }
+        memberId: { type: string }
+    Crew:
+      type: object
+      required: [code, name, isDemo, members, panels, date, summary]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        isDemo: { type: boolean }
+        date: { type: string }
+        members:
+          type: array
+          items: { $ref: "#/components/schemas/Member" }
+        panels:
+          type: array
+          items: { $ref: "#/components/schemas/Panel" }
+        summary:
+          type: object
+          required: [total, completed, twists, comments]
+          properties:
+            total: { type: integer }
+            completed: { type: integer }
+            twists: { type: integer }
+            comments: { type: integer }
+    PanelInput:
+      type: object
+      required: [memberId, text, date]
+      properties:
+        memberId: { type: string }
+        text: { type: string, minLength: 1, maxLength: 160 }
+        time: { type: string, maxLength: 30 }
+        date: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+    PanelUpdate:
+      type: object
+      required: [memberId, status]
+      properties:
+        memberId: { type: string }
+        status: { type: string, enum: [planned, completed, excuse_fail] }
+        excuse: { type: string, maxLength: 200 }
+    ReactionInput:
+      type: object
+      required: [memberId, stamp]
+      properties:
+        memberId: { type: string }
+        stamp: { type: string, enum: ["POW!", "YUM!", RIP, ICONIC, HYPE, SUS] }
+    CommentInput:
+      type: object
+      required: [memberId, text]
+      properties:
+        memberId: { type: string }
+        text: { type: string, minLength: 1, maxLength: 300 }
+    Comment:
+      type: object
+      required: [id, memberId, text, createdAt]
+      properties:
+        id: { type: string }
+        memberId: { type: string }
+        text: { type: string }
+        createdAt: { type: string }
+    Reaction:
+      type: object
+      required: [memberId, stamp]
+      properties:
+        memberId: { type: string }
+        stamp: { type: string }
+    Panel:
+      type: object
+      required: [id, memberId, text, time, date, category, status, excuse, reactions, comments]
+      properties:
+        id: { type: string }
+        memberId: { type: string }
+        text: { type: string }
+        time: { type: string }
+        date: { type: string }
+        category: { type: string, enum: [workout, cooking, eating, work, commute, party, chores, creative, sleep, pet, default] }
+        status: { type: string, enum: [planned, completed, excuse_fail] }
+        excuse: { type: string }
+        reactions:
+          type: array
+          items: { $ref: "#/components/schemas/Reaction" }
+        comments:
+          type: array
+          items: { $ref: "#/components/schemas/Comment" }
